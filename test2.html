@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sary's Classic — Collection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg2: #111820;
+      --teal: #3eb89a;
+      --teal-dim: #2d8a74;
+      --gold: #c9a84c;
+      --gold-dim: #a0813a;
+      --white: #e8eaed;
+      --muted: #6b7280;
+      --card-bg: #141d26;
+      --card-border: rgba(62,184,154,0.13);
+      --nav-h: 70px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── STARS ─── */
+    #stars-canvas {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(13,17,23,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(62,184,154,0.08);
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--teal);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      font-weight: 500;
+      color: var(--white);
+      text-decoration: none;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity .2s, color .2s;
+      padding-bottom: 2px;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--teal); }
+    .nav-links a.active {
+      color: var(--teal);
+      opacity: 1;
+      border-bottom: 1.5px solid var(--teal);
+    }
+    .nav-handle {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    /* ─── MAIN ─── */
+    main {
+      position: relative; z-index: 1;
+      padding: calc(var(--nav-h) + 60px) 60px 80px;
+    }
+
+    .section-header {
+      margin-bottom: 52px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-family: 'Outfit', sans-serif;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--white);
+    }
+    .section-title span { color: var(--teal); }
+    .section-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* thin gold divider */
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim) 20%, transparent 80%);
+      margin-bottom: 52px;
+      opacity: 0.35;
+    }
+
+    /* ─── GRID ─── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(62,184,154,.18);
+    }
+
+    /* image slider area */
+    .card-slider {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      background: #0a1018;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity .55s cubic-bezier(.4,0,.2,1);
+      background-size: cover;
+      background-position: center top;
+    }
+    .slide.active { opacity: 1; }
+
+    /* color dots nav */
+    .color-dots {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; z-index: 5;
+    }
+    .dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      position: relative;
+    }
+    .dot::after {
+      content:''; position:absolute; inset:-3px;
+      border-radius:50%; border:1.5px solid transparent;
+      transition: border-color .2s;
+    }
+    .dot.active::after { border-color: rgba(255,255,255,0.7); }
+    .dot:hover { transform: scale(1.25); }
+
+    /* arrows */
+    .arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(13,17,23,.65);
+      border: 1px solid rgba(62,184,154,.2);
+      color: var(--teal);
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity .2s, background .2s;
+    }
+    .card:hover .arrow { opacity: 1; }
+    .arrow:hover { background: rgba(62,184,154,.18); }
+    .arrow-prev { left: 10px; }
+    .arrow-next { right: 10px; }
+
+    /* badge */
+    .badge {
+      position: absolute; top: 14px; left: 14px;
+      font-size: 0.62rem; letter-spacing: 0.14em; font-weight: 600;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 1px;
+      z-index: 5;
+    }
+    .badge-new { background: var(--teal); color: #0d1117; }
+    .badge-sale { background: var(--gold); color: #0d1117; }
+
+    /* card body */
+    .card-body {
+      padding: 20px 20px 22px;
+    }
+    .card-color-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 7px;
+      font-weight: 500;
+      min-height: 14px;
+      transition: color .3s;
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .card-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 16px;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .price-old {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-left: 6px;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-add {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 9px 18px;
+      background: transparent;
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      border-radius: 1px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-add:hover { background: var(--teal); color: #0d1117; }
+
+    /* ─── FOOTER STRIP ─── */
+    .footer-strip {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 24px 0 40px;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-top: 1px solid rgba(62,184,154,0.07);
+    }
+
+    /* ─── ENTRANCE ANIMS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
+    .card:nth-child(1) { animation-delay: .05s; }
+    .card:nth-child(2) { animation-delay: .12s; }
+    .card:nth-child(3) { animation-delay: .19s; }
+    .card:nth-child(4) { animation-delay: .26s; }
+    .card:nth-child(5) { animation-delay: .33s; }
+    .card:nth-child(6) { animation-delay: .40s; }
+
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      main { padding-left: 28px; padding-right: 28px; }
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      nav { padding: 0 20px; }
+      .nav-links { gap: 18px; }
+      main { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Sary's Classic</a>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Collection</a></li>
+    <li><a href="#">Offers</a></li>
+    <li><a href="#">Contact</a></li>
+    <li><a href="#">Lucky Wheel</a></li>
+  </ul>
+  <span class="nav-handle">@SARY__EG</span>
+</nav>
+
+<main>
+  <div class="section-header">
+    <div>
+      <p class="section-label">New Season</p>
+      <h1 class="section-title">Our <span>Collection</span></h1>
+    </div>
+    <span class="section-count">6 Models · 3 Colors Each</span>
+  </div>
+  <div class="divider"></div>
+
+  <!-- GRID -->
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="footer-strip">© 2025 Sary's Classic — All rights reserved</div>
+
+<script>
+/* ─── STARS ─── */
+(function(){
+  const c = document.getElementById('stars-canvas');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize(){ c.width=innerWidth; c.height=innerHeight; }
+  resize(); addEventListener('resize',resize);
+  for(let i=0;i<140;i++) stars.push({
+    x:Math.random(),y:Math.random(),
+    r:Math.random()*1.3+0.3,
+    o:Math.random()*0.5+0.1,
+    s:Math.random()*0.004+0.001
+  });
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.o+=s.s*(Math.random()>.5?1:-1);
+      s.o=Math.min(Math.max(s.o,0.05),0.6);
+      ctx.beginPath();
+      ctx.arc(s.x*c.width,s.y*c.height,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${s.o})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── MODELS DATA ─── */
+// Placeholder gradient swatches as "images" — replace src with real photo URLs
+const models = [
+  {
+    name: "Versailles",
+    sub: "Slim Fit Blazer",
+    badge: "new",
+    colors: [
+      { label: "Midnight Navy",  hex: "#1a2744", grad: "linear-gradient(160deg,#1a2744 0%,#0d1a33 100%)" },
+      { label: "Charcoal Grey",  hex: "#3a3d42", grad: "linear-gradient(160deg,#3a3d42 0%,#22252a 100%)" },
+      { label: "Ivory Cream",    hex: "#d6cbb5", grad: "linear-gradient(160deg,#d6cbb5 0%,#bfb09a 100%)" },
+    ],
+    price: "1,850 EGP", old: null,
+  },
+  {
+    name: "Cairo Noir",
+    sub: "Relaxed Trousers",
+    badge: "sale",
+    colors: [
+      { label: "Jet Black",      hex: "#181818", grad: "linear-gradient(160deg,#1e1e1e 0%,#0a0a0a 100%)" },
+      { label: "Olive Drab",     hex: "#4a4f38", grad: "linear-gradient(160deg,#4a4f38 0%,#2e3222 100%)" },
+      { label: "Stone Beige",    hex: "#c4b49a", grad: "linear-gradient(160deg,#c4b49a 0%,#a89878 100%)" },
+    ],
+    price: "790 EGP", old: "1,100 EGP",
+  },
+  {
+    name: "Sultana",
+    sub: "Embroidered Shirt",
+    badge: "new",
+    colors: [
+      { label: "Pure White",     hex: "#e8e8e0", grad: "linear-gradient(160deg,#e8e8e0 0%,#d0cec5 100%)" },
+      { label: "Dusty Rose",     hex: "#c9a09a", grad: "linear-gradient(160deg,#c9a09a 0%,#a87c76 100%)" },
+      { label: "Cobalt Blue",    hex: "#1e4a8a", grad: "linear-gradient(160deg,#1e4a8a 0%,#0f2d5e 100%)" },
+    ],
+    price: "680 EGP", old: null,
+  },
+  {
+    name: "Khedive",
+    sub: "Wool Overcoat",
+    badge: null,
+    colors: [
+      { label: "Camel Tan",      hex: "#c49a6c", grad: "linear-gradient(160deg,#c49a6c 0%,#9a7040 100%)" },
+      { label: "Deep Forest",    hex: "#2a3d2a", grad: "linear-gradient(160deg,#2a3d2a 0%,#1a2818 100%)" },
+      { label: "Slate Grey",     hex: "#6a7080", grad: "linear-gradient(160deg,#6a7080 0%,#464c58 100%)" },
+    ],
+    price: "2,400 EGP", old: null,
+  },
+  {
+    name: "Heliopolis",
+    sub: "Casual Chinos",
+    badge: "sale",
+    colors: [
+      { label: "Khaki Sand",     hex: "#b8a882", grad: "linear-gradient(160deg,#b8a882 0%,#9a8a60 100%)" },
+      { label: "Terracotta",     hex: "#a0523a", grad: "linear-gradient(160deg,#a0523a 0%,#7a3820 100%)" },
+      { label: "Navy Ink",       hex: "#1c2c4a", grad: "linear-gradient(160deg,#1c2c4a 0%,#0e1a30 100%)" },
+    ],
+    price: "550 EGP", old: "750 EGP",
+  },
+  {
+    name: "Pharaoh",
+    sub: "Structured Polo",
+    badge: "new",
+    colors: [
+      { label: "Emerald Teal",   hex: "#2d7a66", grad: "linear-gradient(160deg,#2d7a66 0%,#1a5244 100%)" },
+      { label: "Bordeaux",       hex: "#6a1e2e", grad: "linear-gradient(160deg,#6a1e2e 0%,#4a1020 100%)" },
+      { label: "Off White",      hex: "#ddd8cc", grad: "linear-gradient(160deg,#ddd8cc 0%,#c4bfb0 100%)" },
+    ],
+    price: "490 EGP", old: null,
+  },
+];
+
+/* ─── BUILD CARDS ─── */
+const grid = document.getElementById('grid');
+
+models.forEach((model, mi) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  let activeIdx = 0;
+
+  // slides
+  const sliderDiv = document.createElement('div');
+  sliderDiv.className = 'card-slider';
+
+  const slides = model.colors.map((col, ci) => {
+    const s = document.createElement('div');
+    s.className = 'slide' + (ci===0?' active':'');
+    // Decorative placeholder with model initial + gradient
+    s.style.background = col.grad;
+    s.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0.18;">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:700;color:#fff;line-height:1">${model.name[0]}</span>
+        <span style="font-size:0.6rem;letter-spacing:0.2em;color:#fff;text-transform:uppercase;">${col.label}</span>
+      </div>
+      <!-- Subtle fabric texture overlay -->
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.01) 0px,rgba(255,255,255,0.01) 1px,transparent 1px,transparent 8px);pointer-events:none;"></div>
+      <!-- Bottom gradient fade -->
+      <div style="position:absolute;bottom:0;left:0;right:0;height:35%;background:linear-gradient(to top,rgba(0,0,0,0.45),transparent);pointer-events:none;"></div>
+    `;
+    sliderDiv.appendChild(s);
+    return s;
+  });
+
+  // badge
+  if (model.badge) {
+    const b = document.createElement('div');
+    b.className = `badge badge-${model.badge}`;
+    b.textContent = model.badge === 'new' ? 'NEW' : 'SALE';
+    sliderDiv.appendChild(b);
+  }
+
+  // arrows
+  const prev = document.createElement('button');
+  prev.className = 'arrow arrow-prev';
+  prev.innerHTML = '‹';
+  const next = document.createElement('button');
+  next.className = 'arrow arrow-next';
+  next.innerHTML = '›';
+  sliderDiv.appendChild(prev);
+  sliderDiv.appendChild(next);
+
+  // dots
+  const dotsDiv = document.createElement('div');
+  dotsDiv.className = 'color-dots';
+  const dots = model.colors.map((col, ci) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (ci===0?' active':'');
+    d.style.background = col.hex;
+    d.title = col.label;
+    dotsDiv.appendChild(d);
+    return d;
+  });
+  sliderDiv.appendChild(dotsDiv);
+
+  // card body
+  const body = document.createElement('div');
+  body.className = 'card-body';
+  const colorLabel = document.createElement('div');
+  colorLabel.className = 'card-color-label';
+  colorLabel.textContent = model.colors[0].label;
+  const nameEl = document.createElement('div');
+  nameEl.className = 'card-name';
+  nameEl.textContent = model.name;
+  const subEl = document.createElement('div');
+  subEl.className = 'card-sub';
+  subEl.textContent = model.sub;
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+  const priceWrap = document.createElement('div');
+  const priceEl = document.createElement('span');
+  priceEl.className = 'price';
+  priceEl.textContent = model.price;
+  priceWrap.appendChild(priceEl);
+  if (model.old) {
+    const oldEl = document.createElement('span');
+    oldEl.className = 'price-old';
+    oldEl.textContent = model.old;
+    priceWrap.appendChild(oldEl);
+  }
+  const btnAdd = document.createElement('button');
+  btnAdd.className = 'btn-add';
+  btnAdd.textContent = 'Add to Cart';
+  footer.appendChild(priceWrap);
+  footer.appendChild(btnAdd);
+  body.appendChild(colorLabel);
+  body.appendChild(nameEl);
+  body.appendChild(subEl);
+  body.appendChild(footer);
+
+  card.appendChild(sliderDiv);
+  card.appendChild(body);
+  grid.appendChild(card);
+
+  // ─── SLIDER LOGIC ───
+  function goTo(idx) {
+    slides[activeIdx].classList.remove('active');
+    dots[activeIdx].classList.remove('active');
+    activeIdx = (idx + model.colors.length) % model.colors.length;
+    slides[activeIdx].classList.add('active');
+    dots[activeIdx].classList.add('active');
+    colorLabel.textContent = model.colors[activeIdx].label;
+  }
+
+  prev.addEventListener('click', () => goTo(activeIdx - 1));
+  next.addEventListener('click', () => goTo(activeIdx + 1));
+  dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+
+  // swipe
+  let touchX = null;
+  sliderDiv.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, {passive:true});
+  sliderDiv.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) goTo(activeIdx + (dx < 0 ? 1 : -1));
+    touchX = null;
+  }, {passive:true});
+});
+</script>
+</body>
+</html>

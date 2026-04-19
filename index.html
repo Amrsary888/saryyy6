@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sary</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================= RESET ================= */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ================= VARIABLES ================= */
+    :root {
+      --navy: #0d1b2a;
+      --teal: #4ecdc4;
+      --gold: #c9a84c;
+      --cyan: #00b8ff;
+      --text: #e2e8f8;
+      --muted: #7886a8;
+      --glass: rgba(255,255,255,0.04);
+      --border: rgba(0,212,200,0.15);
+      --dark: #07111c;
+    }
+
+    /* ================= BASE ================= */
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: #090e16;
+      color: var(--text);
+      overflow-x: clip;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ================= STARS ================= */
+    #stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      animation: twinkle var(--d) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .2; transform: scale(0.8); }
+      50%       { opacity: 1;  transform: scale(1.4); }
+    }
+
+    /* ================= SCROLL-TOP BUTTON ================= */
+    #scrollTopBtn {
+      position: fixed;
+      bottom: 30px;
+      right: 20px;
+      width: 48px;
+      height: 48px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: opacity .4s ease, transform .4s ease;
+    }
+
+    #scrollTopBtn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .circle {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(13,27,42,0.85);
+      border: 1px solid rgba(201,168,76,0.35);
+      backdrop-filter: blur(10px);
+      transition: border-color .3s, background .3s, box-shadow .3s;
+    }
+
+    #scrollTopBtn:hover .circle {
+      background: rgba(78,205,196,0.1);
+      border-color: var(--teal);
+      box-shadow: 0 0 20px rgba(78,205,196,0.2);
+    }
+
+    #scrollTopBtn .arrow {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 18px; height: 18px;
+      transition: transform .3s ease;
+    }
+
+    #scrollTopBtn .arrow path {
+      stroke: var(--gold);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      transition: stroke .3s;
+    }
+
+    #scrollTopBtn:hover .arrow {
+      transform: translate(-50%, calc(-50% - 3px));
+    }
+
+    #scrollTopBtn:hover .arrow path { stroke: var(--teal); }
+
+    .ring { position: absolute; inset: 0; }
+    .ring svg { width: 100%; height: 100%; rotate: -90deg; }
+    .ring circle {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: .7;
+    }
+
+    /* ================= NAV ================= */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9,14,22,0.7);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      animation: navShow 1s ease forwards 2.8s;
+    }
+
+    @keyframes navShow { to { opacity: 1; } }
+
+    .nav-logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, var(--teal), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      transition: color .3s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--teal); }
+
+    /* ================= INTRO ================= */
+    .intro {
+      position: absolute;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #logo {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 10vw, 80px);
+      letter-spacing: 4px;
+      transform: translate(0, 0) scale(0.7);
+      opacity: 0;
+      animation:
+        intro      1.2s cubic-bezier(0.22,1,0.36,1) forwards 0.3s,
+        moveToNav  1.2s cubic-bezier(0.77,0,0.175,1) forwards 2s;
+    }
+
+    @keyframes intro {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes moveToNav {
+      to { opacity: 0; transform: scale(0.4) translateY(-80px); }
+    }
+
+    #logo span {
+      opacity: 0;
+      display: inline-block;
+      transform: translateY(20px);
+      animation: letter .5s forwards;
+      color: #fff;
+      text-shadow: 0 0 5px #fff, 0 0 30px rgba(255,255,255,0.5), 0 0 60px rgba(255,255,255,0.2);
+    }
+
+    #logo span:nth-child(1) { animation-delay: .1s; }
+    #logo span:nth-child(2) { animation-delay: .2s; }
+    #logo span:nth-child(3) { animation-delay: .3s; }
+    #logo span:nth-child(4) { animation-delay: .4s; }
+
+    @keyframes letter {
+      from { opacity: 0; transform: translateY(20px) scale(0.9); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= HERO SECTION ================= */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 100px 40px 60px;
+      opacity: 0;
+      animation: heroShow 1s ease forwards 2.8s;
+    }
+
+    @keyframes heroShow { to { opacity: 1; } }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    /* ---- text ---- */
+    .line-teal {
+      background: linear-gradient(135deg, #7ecec6, var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .line-gold {
+      background: linear-gradient(135deg, var(--gold), #e0b96b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      margin-bottom: 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .badge span {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .main-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(42px, 6vw, 70px);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+
+    .sub-title {
+      font-size: clamp(20px, 3vw, 36px);
+      font-weight: 300;
+      margin-bottom: 24px;
+      color: #ccc;
+    }
+
+    .description {
+      max-width: 420px;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      color: var(--muted);
+    }
+
+    .buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+
+    .btn-primary {
+      padding: 14px 28px;
+      background: var(--teal);
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform .3s, box-shadow .3s;
+    }
+
+    .btn-primary a {
+      text-decoration: none;
+      color: #050505;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(78,205,196,0.35);
+    }
+
+    /* ---- visual / card ---- */
+    .visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .blur-top {
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 250px; height: 250px;
+      background: rgba(0,212,200,0.2);
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+    }
+
+    .blur-bottom {
+      position: absolute;
+      bottom: -50px; left: -50px;
+      width: 200px; height: 200px;
+      background: rgba(201,168,76,0.2);
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #1a222c, #0c1117);
+      position: relative;
+      transition: transform .4s, box-shadow .4s;
+    }
+
+    .card:hover { transform: translateY(-10px) scale(1.02); }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      background: linear-gradient(120deg, var(--teal), transparent);
+      opacity: .2;
+      filter: blur(10px);
+      z-index: -1;
+    }
+
+    .image-wrapper {
+      width: 100%; height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .image-wrapper img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    .product-box {
+      position: absolute;
+      bottom: 20px; right: 20px;
+      background: #0f1720;
+      padding: 14px 16px;
+      border-radius: 12px;
+      min-width: 160px;
+      border: 1px solid var(--border);
+    }
+
+    .label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .product-box h3 { font-size: 16px; margin: 5px 0; }
+    .price { color: var(--teal); font-weight: 700; font-size: 14px; }
+
+    /* ================= DIVIDER ================= */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 50px 40px;
+    }
+
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-size: 11px; letter-spacing: 3px; color: var(--muted); white-space: nowrap; }
+
+    /* ================= SCROLL SECTION ================= */
+    .scroll-wrapper {
+      min-height: 1200vh;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .hero {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      gap: 40px;
+      padding: 0 40px;
+    }
+
+    /* ---- CARDS LEFT / RIGHT ---- */
+    .left, .right {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 300px;
+      flex-shrink: 0;
+    }
+
+    .card2 {
+      width: 100%;
+      min-height: 110px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      background: linear-gradient(145deg, rgba(40,45,55,0.9), rgba(25,30,40,0.9));
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      transition: all .35s ease;
+    }
+
+    .card2:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 15px rgba(78,205,196,0.15), 0 0 40px rgba(201,168,76,0.1);
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 24px;
+    }
+
+    .icon2 {
+      background: rgba(238,190,127,0.15);
+      color: #eebe7f;
+    }
+
+    .icon3 {
+      background: rgba(185,200,220,0.15);
+      color: #b9c8dc;
+    }
+
+    .text h2 { font-size: 18px; font-weight: 700; margin: 0; }
+    .text p  { margin-top: 5px; font-size: 12px; color: #8fa3c7; letter-spacing: 1px; }
+
+    .card2:hover .text h2 { color: var(--teal); }
+    .card2:hover .text p  { color: var(--gold); }
+
+    .right-card {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    /* transition timing */
+    .cont  { transition: all .3s ease; }
+    .cont2 { transition: all .5s ease; }
+    .cont3 { transition: all .7s ease; }
+
+    .active { opacity: 1;  }
+    .hide   { opacity: 0; pointer-events: none; }
+
+    /* ---- CUBE ---- */
+    #cube-wrapper {
+      perspective: 900px;
+      flex-shrink: 0;
+    }
+
+    #cube {
+      width: 280px;
+      height: 280px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #088178;
+      border: 2px solid #2a4a48;
+      box-shadow: 0 0 10px #00d4c8, 0 0 20px #00d4c8;
+      overflow: hidden;
+    }
+
+    .img1 { width: 100%; height: 100%; object-fit: cover; }
+
+    .face:nth-child(1) { transform: rotateX(-90deg) translateZ(140px); }
+    .face:nth-child(2) { transform: translateZ(140px); }
+    .face:nth-child(3) { transform: rotateY(90deg)  translateZ(140px); }
+    .face:nth-child(4) { transform: rotateY(180deg) translateZ(140px); }
+    .face:nth-child(5) { transform: rotateY(-90deg) translateZ(140px); }
+    .face:nth-child(6) { transform: rotateX(90deg)  translateZ(140px); }
+
+    /* ================= FOOTER CTA ================= */
+    #footer-cta {
+      position: relative;
+      z-index: 1;
+      padding: 100px 40px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .fcta-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .fcta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1.05;
+      margin-bottom: 36px;
+    }
+
+    .fcta-title em { font-style: italic; color: var(--teal); }
+
+    .btn-shop {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 36px;
+      background: transparent;
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: color .35s, box-shadow .35s;
+      margin: 0 auto;
+    }
+
+    .btn-shop:hover {
+      box-shadow: 0 0 10px #00d4c8, 0 0 20px #00d4c8, 0 0 40px #00d4c8;
+    }
+
+    .btn-arrow { font-size: 16px; transition: transform .3s; }
+    .btn-shop:hover .btn-arrow { transform: translateX(4px); }
+
+    .fcta-social {
+      margin-top: 48px;
+      font-size: 11px;
+      letter-spacing: .2em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .fcta-social a { color: var(--teal); text-decoration: none; }
+    .fcta-copy {
+      margin-top: 50px;
+      font-size: 10px;
+      letter-spacing: .1em;
+      color: rgba(120,134,168,.4);
+    }
+
+    /* ================================================
+       RESPONSIVE — TABLET  (≤ 900px)
+    ================================================ */
+    @media (max-width: 900px) {
+
+      /* NAV */
+      nav { padding: 16px 24px; }
+      .nav-links { gap: 18px; }
+
+      /* HERO */
+      .hero-section { padding: 90px 24px 50px; }
+
+      .container {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        text-align: center;
+      }
+
+      .description { max-width: 100%; }
+      .buttons { justify-content: center; }
+
+      .visual { order: -1; }
+      .card { max-width: 380px; }
+
+      /* SCROLL SECTION */
+      .hero {
+        gap: 20px;
+        padding: 0 16px;
+      }
+
+      .left, .right { width: 220px; }
+
+      .card2 {
+        min-height: 90px;
+        padding: 14px 14px;
+        gap: 12px;
+        border-radius: 18px;
+      }
+
+      .text h2 { font-size: 15px; }
+      .text p  { font-size: 11px; }
+      .icon-box { width: 44px; height: 44px; border-radius: 12px; font-size: 20px; }
+
+      #cube { width: 200px; height: 200px; }
+      .face:nth-child(1) { transform: rotateX(-90deg) translateZ(100px); }
+      .face:nth-child(2) { transform: translateZ(100px); }
+      .face:nth-child(3) { transform: rotateY(90deg)  translateZ(100px); }
+      .face:nth-child(4) { transform: rotateY(180deg) translateZ(100px); }
+      .face:nth-child(5) { transform: rotateY(-90deg) translateZ(100px); }
+      .face:nth-child(6) { transform: rotateX(90deg)  translateZ(100px); }
+
+      /* FOOTER */
+      #footer-cta { padding: 70px 24px; }
+    }
+
+    /* ================================================
+       RESPONSIVE — MOBILE  (≤ 600px)
+    ================================================ */
+    @media (max-width: 600px) {
+
+      /* NAV */
+      nav { padding: 14px 16px; }
+      .nav-logo { font-size: 1.1rem; }
+      .nav-links { gap: 14px; }
+      .nav-links a { font-size: 10px; letter-spacing: 1px; }
+
+      /* HERO */
+      .hero-section { padding: 80px 16px 40px; }
+      .main-title { font-size: clamp(36px, 10vw, 52px); }
+      .sub-title  { font-size: clamp(18px, 5vw, 24px); }
+      .badge { margin-bottom: 14px; }
+      .description { font-size: 14px; }
+      .card { max-width: 100%; border-radius: 20px; }
+      .product-box { min-width: 140px; padding: 10px 12px; bottom: 12px; right: 12px; }
+      .product-box h3 { font-size: 14px; }
+
+      /* DIVIDER */
+      .divider { padding: 36px 16px; }
+      .divider-text { font-size: 10px; }
+
+      .hero
+      {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      .boxes{
+        position: absolute;
+        top: 70px;
+        width:100%;
+        right: 10px;
+      }
+            .boxes2{
+        position: absolute;
+        bottom: 30px;
+        width:100%;
+        right: 10px;
+      }
+
+      .icon-box { width: 38px; height: 38px; border-radius: 10px; font-size: 18px; }
+      .text h2 { font-size: 13px; }
+      .text p  { font-size: 10px; letter-spacing: 0; }
+
+      #cube { width: 160px; height: 160px; }
+      .face:nth-child(1) { transform: rotateX(-90deg) translateZ(80px); }
+      .face:nth-child(2) { transform: translateZ(80px); }
+      .face:nth-child(3) { transform: rotateY(90deg)  translateZ(80px); }
+      .face:nth-child(4) { transform: rotateY(180deg) translateZ(80px); }
+      .face:nth-child(5) { transform: rotateY(-90deg) translateZ(80px); }
+      .face:nth-child(6) { transform: rotateX(90deg)  translateZ(80px); }
+
+      /* FOOTER */
+      #footer-cta { padding: 60px 16px; }
+      .fcta-social { font-size: 10px; }
+
+      /* SCROLL BUTTON */
+      #scrollTopBtn { bottom: 20px; right: 14px; width: 42px; height: 42px; }
+    }
+
+    /* ================================================
+       RESPONSIVE — VERY SMALL  (≤ 380px)
+    ================================================ */
+    @media (max-width: 380px) {
+      .hero { padding-top: 60px; }
+      .card2 { width: 100%; flex-direction: row; text-align: left; }
+      .right-card { flex-direction: row-reverse; text-align: right; }
+      .left, .right { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stars"></div>
+
+  <!-- SCROLL-TO-TOP BUTTON -->
+  <button id="scrollTopBtn" aria-label="Scroll to top">
+    <div class="circle"></div>
+    <div class="ring">
+      <svg viewBox="0 0 52 52">
+        <circle id="progressCircle" cx="26" cy="26" r="23.5" />
+      </svg>
+    </div>
+    <svg class="arrow" viewBox="0 0 24 24">
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo" style="opacity: 0;">Sary's Classic</div>
+    <ul class="nav-links">
+      <li><a class="active" href="collection.html">Collection</a></li>
+      <li><a href="https://www.instagram.com/sarry.eg?igsh=c2dkaGxtZTJrbWVn">@sary__eg</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- INTRO ANIMATION -->
+    <div class="intro">
+      <h2 id="logo">
+        <span>S</span><span>A</span><span>R</span><span>Y</span>
+      </h2>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero-section">
+      <div class="container">
+
+        <div class="content">
+          <div class="badge"><span class="line-gold">Limited Season Release</span></div>
+
+          <h1 class="main-title line-teal">
+            Super value <br>
+            <span class="line-gold">deals</span>
+          </h1>
+
+          <h2 class="sub-title">On all products</h2>
+
+          <p class="description">
+            Experience the fusion of high-fashion and futuristic aesthetics.
+            Curated garments for those who live in the future, today.
+          </p>
+
+          <div class="buttons">
+            <button class="btn-primary">
+              <a href="collection.html">View Collection</a>
+            </button>
+          </div>
+        </div>
+
+        <div class="visual">
+          <div class="blur-top"></div>
+          <div class="blur-bottom"></div>
+          <div class="card">
+            <div class="image-wrapper">
+              <img src="win1.jpg" alt="Fashion product">
+              <div class="product-box">
+                <span class="label">CURRENTLY TRENDING</span>
+                <h3>Midnight Catalyst</h3>
+                <p class="price">650 EGP</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DIVIDER -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-text">Made in Egypt</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- SCROLL-DRIVEN CUBE SECTION -->
+    <section class="scroll-wrapper">
+      <section class="hero">
+
+        <!-- LEFT CARDS -->
+        <div class="left">
+          <div class="card2 cont box boxes">
+            <div class="icon-box icon2">
+              <span class="material-symbols-outlined">checkroom</span>
+            </div>
+            <div class="text">
+              <h2>100% Cotton</h2>
+              <p>Pure Fabric</p>
+            </div>
+          </div>
+
+          <div class="card2 hide cont2 box boxes">
+            <div class="icon-box icon2">
+              <span class="material-symbols-outlined">local_shipping</span>
+            </div>
+            <div class="text">
+              <h2>Free Shipping</h2>
+              <p>Fast &amp; Secure Delivery</p>
+            </div>
+          </div>
+
+          <div class="card2 hide cont3 box boxes">
+            <div class="icon-box icon2">
+              <span class="material-symbols-outlined">verified</span>
+            </div>
+            <div class="text">
+              <h2>High Quality</h2>
+              <p>Premium Craftsmanship</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUBE -->
+        <div id="cube-wrapper">
+          <div id="cube">
+            <div class="face"><img class="img1" src="sec1.jfif" alt=""></div>
+            <div class="face"><img class="img1" src="sec2.jfif" alt=""></div>
+            <div class="face"><img class="img1" src="sec3.jfif" alt=""></div>
+            <div class="face"><img class="img1" src="sec4.jfif" alt=""></div>
+            <div class="face"><img class="img1" src="sec5.jfif" alt=""></div>
+            <div class="face"><img class="img1" src="sec6.jfif" alt=""></div>
+          </div>
+        </div>
+
+        <!-- RIGHT CARDS -->
+        <div class="right">
+          <div class="card2 cont box right-card boxes2">
+            <div class="icon-box icon3">
+              <span class="material-symbols-outlined">sell</span>
+            </div>
+            <div class="text">
+              <h2>Best Prices</h2>
+              <p>450 – 599 EGP</p>
+            </div>
+          </div>
+
+          <div class="card2 cont2 hide box right-card boxes2">
+            <div class="icon-box icon2">
+              <span class="material-symbols-outlined">casino</span>
+            </div>
+            <div class="text">
+              <h2>Lucky Wheel</h2>
+              <p>Spin &amp; Win Exclusive Discounts</p>
+            </div>
+          </div>
+
+          <div class="card2 cont3 hide box right-card boxes2">
+            <div class="icon-box icon2">
+              <span class="material-symbols-outlined">workspace_premium</span>
+            </div>
+            <div class="text">
+              <h2>Timeless Elegance</h2>
+              <p>Luxury Grade Materials</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="footer-cta">
+      <div class="fcta-label">Exclusive Access</div>
+      <h2 class="fcta-title">
+        Wear the<br><em>Difference</em>
+      </h2>
+      <a href="collection.html" class="btn-shop">
+        <span>View Full Collection</span>
+        <span class="btn-arrow">→</span>
+      </a>
+      <div class="fcta-social">
+        <div class="divider-line"></div>
+        Follow us on Instagram —
+        <a href="https://www.instagram.com/sarry.eg?igsh=c2dkaGxtZTJrbWVn">@sary__eg</a>
+        <div class="divider-line"></div>
+      </div>
+      <div class="fcta-copy">© 2025 Sary's Classic. All rights reserved.</div>
+    </footer>
+
+  </main>
+
+  <script>
+    /* ================= STARS ================= */
+const starsEl = document.getElementById('stars');
+const colors = ["#00f0ff","#00ffcc","#ffffff","#ffd700","#7b68ee","#00bfff","#ff9f1c"];
+
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+
+  const c = colors[Math.floor(Math.random() * colors.length)];
+
+  s.style.cssText = `
+    width:${Math.random() < .5 ? 1 : 2}px;
+    height:${Math.random() < .5 ? 1 : 2}px;
+    top:${Math.random()*100}%;
+    left:${Math.random()*100}%;
+    --d:${(Math.random()*3+1.5).toFixed(1)}s;
+    animation-delay:${(Math.random()*3).toFixed(1)}s;
+    background:${c};
+    box-shadow:0 0 6px ${c},0 0 12px ${c};
+  `;
+
+  starsEl.appendChild(s);
+}
+
+
+/* ================= SCROLL TOP ================= */
+const btn = document.getElementById('scrollTopBtn');
+const circle = document.getElementById('progressCircle');
+
+const C = 2 * Math.PI * 23.5;
+circle.style.strokeDasharray = C;
+circle.style.strokeDashoffset = C;
+
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+  const progress = scrolled / maxScroll;
+
+  circle.style.strokeDashoffset = C * (1 - progress);
+
+  btn.classList.toggle('visible', scrolled > 100);
+});
+
+btn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+
+/* ================= CUBE ================= */
+const cube = document.getElementById('cube');
+const wrapper = document.querySelector('.scroll-wrapper');
+
+/*
+  دي الزوايا بتاعة كل مرحلة من لف المكعب
+*/
+const stops = [
+  { rx:  90, ry:    0 },
+  { rx:   0, ry:    0 },
+  { rx:   0, ry:  -90 },
+  { rx:   0, ry: -180 },
+  { rx:   0, ry: -270 },
+  { rx: -90, ry: -360 }
+];
+
+let scrollProgress = 0;
+
+/*
+  هنا بنحسب الاسكرول بالنسبة للـ wrapper مش الصفحة كلها
+  وده كان سبب المشكلة الأساسية
+*/
+window.addEventListener('scroll', () => {
+
+  if (!wrapper) return;
+
+  const rect = wrapper.getBoundingClientRect();
+
+  const total = wrapper.offsetHeight - window.innerHeight;
+
+  const scrolled = Math.min(Math.max(-rect.top, 0), total);
+
+  scrollProgress = total === 0 ? 0 : scrolled / total;
+});
+
+
+/*
+  تحديث حركة المكعب
+*/
+function updateCube() {
+
+  const totalSteps = stops.length - 1;
+
+  let current = scrollProgress * totalSteps;
+
+  const index = Math.min(Math.floor(current), totalSteps - 1);
+  const next = Math.min(index + 1, totalSteps);
+
+  let mix = current - index;
+
+  /*
+    Smooth snapping (عشان الحركة تبقى ناعمة)
+  */
+  const snap = 0.08;
+
+  if (mix < snap) mix = 0;
+  else if (mix > 1 - snap) mix = 1;
+  else mix = (mix - snap) / (1 - snap * 2);
+
+  const start = stops[index];
+  const end = stops[next];
+
+  const rx = start.rx + (end.rx - start.rx) * mix;
+  const ry = start.ry + (end.ry - start.ry) * mix;
+
+  cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+  requestAnimationFrame(updateCube);
+}
+
+updateCube();
+
+
+/* ================= BOXES (FIXED VERSION) ================= */
+
+/*
+  هنا بقى أهم تعديل 👇
+
+  ❌ قبل:
+  كنت بتستخدم scroll الصفحة → بيخلي البوكسات تتحرك غلط
+
+  ✅ دلوقتي:
+  بنستخدم نفس scrollProgress بتاع المكعب
+*/
+
+const conts  = document.querySelectorAll('.cont');
+const cont2s = document.querySelectorAll('.cont2');
+const cont3s = document.querySelectorAll('.cont3');
+
+function updateBoxes() {
+
+  const progress = scrollProgress; // نفس قيمة المكعب
+
+  if (progress > 0.66) {
+
+    // المرحلة الثالثة
+    conts.forEach(el => el.classList.add('hide'));
+    cont2s.forEach(el => el.classList.add('hide'));
+    cont3s.forEach(el => el.classList.remove('hide'));
+
+  } else if (progress > 0.33) {
+
+    // المرحلة الثانية
+    conts.forEach(el => el.classList.add('hide'));
+    cont2s.forEach(el => el.classList.remove('hide'));
+    cont3s.forEach(el => el.classList.add('hide'));
+
+  } else {
+
+    // المرحلة الأولى
+    conts.forEach(el => el.classList.remove('hide'));
+    cont2s.forEach(el => el.classList.add('hide'));
+    cont3s.forEach(el => el.classList.add('hide'));
+
+  }
+
+  requestAnimationFrame(updateBoxes);
+}
+
+updateBoxes();
+  </script>
+</body>
+</html>
